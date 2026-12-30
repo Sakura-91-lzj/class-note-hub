@@ -6,9 +6,9 @@
 |---|---|---|
 | 在同一 Wi-Fi / 同一局域网里**真正登录、上传、预约答疑** | `http://<这台电脑的局域网IPv4>:3000` | 本地完整版；这台电脑要开着，Node 服务要运行中。当前本机 Wi-Fi 地址是 `192.168.86.2`（以 `ipconfig` 实时结果为准） |
 | 不在同一局域网，但**想真正登录测试** | 临时公网隧道地址，或部署到云端的后端地址 | 见下面“室友不在同一局域网”；GitHub Pages 做不到 |
-| 只想让室友**先看看长什么样** | GitHub Pages 的 `https://<你的用户名>.github.io/<仓库名>/` | 只读静态快照：能看笔记、看图片预览、看答疑和时段；**不能真正登录、不能上传或预约** |
+| 只想让室友**先看看长什么样** | <https://sakura-91-lzj.github.io/class-note-hub/> | 只读静态快照：能看笔记、看图片预览、看答疑和时段；**不能真正登录、不能上传或预约** |
 
-> 目前项目已经在本地准备好提交并附带了 Pages 自动部署工作流，但**还没有推送到 GitHub**：这台电脑上没有你的 GitHub 账号凭据，需要你登录/授权，或告诉我你的仓库地址后再 push。
+> 代码已经推送到 <https://github.com/Sakura-91-lzj/class-note-hub>（`main` 分支），Pages 工作流已部署成功，静态演示站可以从上表的 GitHub Pages 地址打开。注意：GitHub Pages 在国内部分网络可能打不开或很慢；它只是只读快照，真正的登录、上传、预约仍走本地完整版或下面的临时隧道。
 
 ---
 
@@ -83,7 +83,7 @@ cloudflared tunnel --url http://127.0.0.1:3000
 
 - 这个地址公网任何人拿到都能访问，只适合短期测试；测试时别关本机 Node 和 cloudflared，测完按 `Ctrl+C` 停止。
 - 通过隧道访问时，登录/预约请求都会落到你这台电脑的真实 SQLite 数据库，室友们看到的是同一份实时数据。
-- 本轮我没有替你启动隧道（没有擅自把服务暴露到公网）；如果你需要，我可以在这台机上启动并把临时地址整理给你。
+- 演示时已按这个方案在本机启动 cloudflared 快速隧道，临时地址见交付说明；它每次重启都会变，停止后原地址立即失效。重新开 tunnel 前先确认 `http://127.0.0.1:3000` 的本机服务正在运行。
 
 ### 方案 B：长期部署到云端后端
 
@@ -109,7 +109,7 @@ GitHub Pages 只能托管 `docs/` 里的静态文件，**跑不了 Node 服务�
 - `docs/` 已经是可直接发布的静态站：`index.html`、`demo-data.js`、`demo-files/`（29 张真实笔记图）、`screenshots/final/`（13 张预览截图）。
 - 本地 Git 位置（如果终端里没有 `git` 命令）：`E:\workbuddy\resources\vendor\PortableGit\cmd\git.exe`，可以先 `$env:Path = "E:\workbuddy\resources\vendor\PortableGit\cmd;" + $env:Path`。
 
-### 你只需要做这几步
+### 最初发布时做的步骤（已完成，供以后重建仓库参考）
 
 1. 打开 GitHub → 右上角 `+` → **New repository**：仓库名例如 `note-share`（或 `class-note-hub`），选 **Public**，不要勾选 Add a README / .gitignore / license（保持空仓库），点 Create repository。
 2. 在项目目录执行下面任意一种：
