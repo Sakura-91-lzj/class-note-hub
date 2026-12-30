@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享笔记库 · 班级学习互助站</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>共享笔记库</h1>
+      <p>班级学习互助站 · 上传笔记课件，互相答疑，预约一对一辅导</p>
+    </div>
+    <div class="top-actions" id="topActions"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice" id="demoNotice" style="display:none">
+    <b>演示模式：</b>这是静态演示版，只能浏览，不能登录、上传或发帖。想体验完整功能，请在自己的电脑上启动本地服务（见文档说明）。
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="notes" role="tab">📒 共享笔记 <span class="badge" id="notesBadge">0</span></button>
+    <button class="tab" data-tab="qa" role="tab">💬 互助答疑 <span class="badge" id="qaBadge">0</span></button>
+    <button class="tab" data-tab="tutor" role="tab">🤝 一对一答疑 <span class="badge" id="tutorBadge">0</span></button>
+    <button class="tab" data-tab="me" role="tab">👤 我的 <span class="badge" id="meBadge">…</span></button>
+  </nav>
+
+  <!-- ==================== 笔记 ==================== -->
+  <section class="panel active" id="panel-notes">
+    <div class="toolbar">
+      <input class="search" id="noteSearch" type="text" placeholder="搜索标题、学科、标签或正文关键词…">
+      <select class="select" id="noteSubject"><option value="">全部学科</option></select>
+      <button class="btn" id="btnNewNote">＋ 上传笔记 / 课件</button>
+    </div>
+    <div class="chips" id="noteChips"></div>
+    <p class="count-line" id="noteCount"></p>
+    <div class="grid" id="noteGrid"></div>
+    <p class="empty" id="noteEmpty" style="display:none">暂时没有找到匹配的笔记。</p>
+  </section>
+
+  <!-- ==================== 答疑 ==================== -->
+  <section class="panel" id="panel-qa">
+    <div class="toolbar">
+      <input class="search" id="qaSearch" type="text" placeholder="搜索问题标题、描述或标签…">
+      <select class="select" id="qaStatus">
+        <option value="">全部状态</option>
+        <option value="open">待解决</option>
+        <option value="answered">已有人回答</option>
+        <option value="resolved">已采纳解决</option>
+      </select>
+      <button class="btn" id="btnNewQuestion">＋ 我要提问</button>
+    </div>
+    <div class="chips" id="qaChips"></div>
+    <p class="count-line" id="qaCount"></p>
+    <div class="grid" id="qaGrid"></div>
+    <p class="empty" id="qaEmpty" style="display:none">暂时没有找到匹配的问题。</p>
+  </section>
+
+  <!-- ==================== 一对一答疑预约 ==================== -->
+  <section class="panel" id="panel-tutor">
+    <div class="notice info" id="tutorDemoNotice" style="display:none">
+      演示模式：下面是可以直接体验的<b>示例答疑时段</b>（只读）。登录、发布时段、预约和确认需要运行完整服务。
+    </div>
+    <div class="toolbar">
+      <input class="search" id="tutorSearch" type="text" placeholder="搜索学科、可答疑内容或发布时段的同学…">
+      <select class="select" id="tutorSubject"><option value="">全部学科</option></select>
+      <select class="select" id="tutorStatus">
+        <option value="">全部状态</option>
+        <option value="open">可预约</option>
+        <option value="reserved">已预约（待确认 / 已确认）</option>
+        <option value="done">已完成</option>
+      </select>
+      <button class="btn secondary" id="btnMyTutor">我的预约</button>
+      <button class="btn" id="btnNewSlot">＋ 发布答疑时段</button>
+    </div>
+    <p class="count-line" id="tutorCount"></p>
+    <div class="tutor-list" id="tutorList"></div>
+    <p class="empty" id="tutorEmpty" style="display:none">暂时没有找到匹配的答疑时段。</p>
+  </section>
+
+  <!-- ==================== 我的 ==================== -->
+  <section class="panel" id="panel-me">
+    <div id="meArea"></div>
+  </section>
+</div>
+
+<footer class="info">共享笔记库 · 班级学习互助站 · 笔记内容以实际课程为准</footer>
+
+<!-- 登录 -->
+<div class="overlay" id="loginOverlay">
+  <div class="sheet small">
+    <div class="top">
+      <h2>登录 / 继续使用</h2>
+      <button class="close" data-close="loginOverlay" aria-label="关闭">×</button>
+    </div>
+    <p class="info">首次使用：输入昵称并设置一个密码（至少 6 位）即可创建账号；之后在任意电脑用同一个昵称和密码登录。</p>
+    <div class="form-row">
+      <label>昵称</label>
+      <input type="text" id="loginNick" maxlength="30" placeholder="例如：小明">
+    </div>
+    <div class="form-row">
+      <label>密码（首次使用建议设置并记住；已注册的账号必须填写正确密码）</label>
+      <input type="password" id="loginPass" maxlength="64" placeholder="至少 6 位">
+    </div>
+    <p class="form-error" id="loginError"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" id="btnLogin">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- 上传笔记 -->
+<div class="overlay" id="noteOverlay">
+  <div class="sheet">
+    <div class="top">
+      <h2>上传笔记 / 课件</h2>
+      <button class="close" data-close="noteOverlay" aria-label="关闭">×</button>
+    </div>
+    <form id="noteForm" novalidate>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>标题 *</label>
+          <input type="text" name="title" maxlength="80" placeholder="例如：第6章 机器学习复习">
+        </div>
+        <div class="form-row">
+          <label>学科 *</label>
+          <input type="text" name="subject" maxlength="30" list="subjectList" placeholder="例如：人工智能通识课">
+          <datalist id="subjectList"></datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>标签（用逗号或空格分隔，最多 8 个）</label>
+        <input type="text" name="tags" maxlength="120" placeholder="例如：机器学习, 复习">
+      </div>
+      <div class="form-row">
+        <label>摘要（可选，列表页会显示）</label>
+        <input type="text" name="summary" maxlength="300" placeholder="一句话说明这篇笔记讲什么">
+      </div>
+      <div class="form-row">
+        <label>正文（可直接粘贴整理好的笔记；也可以只上传文件）</label>
+        <textarea name="content" maxlength="20000" placeholder="支持用 **加粗** 标记重点，换行分段。"></textarea>
+      </div>
+      <div class="form-row">
+        <label>添加文件（课件 / 笔记文档，单文件 ≤ 5MB，可多选）</label>
+        <input type="file" id="noteFiles" multiple accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.zip,.csv">
+        <div class="hint">支持：pdf、txt、md、word、ppt、excel、图片、zip、csv</div>
+        <div class="file-list" id="noteFileList"></div>
+      </div>
+      <p class="form-error" id="noteError"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn secondary" data-close="noteOverlay">取消</button>
+        <button type="submit" class="btn" id="btnSaveNote">发布笔记</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 笔记详情 -->
+<div class="overlay" id="detailOverlay">
+  <div class="sheet">
+    <div class="top">
+      <div>
+        <h2 id="dTitle"></h2>
+        <div class="tagline" id="dTags"></div>
+      </div>
+      <button class="close" data-close="detailOverlay" aria-label="关闭">×</button>
+    </div>
+    <div class="info" id="dInfo"></div>
+    <div class="content" id="dContent"></div>
+    <div id="dFilesBox"></div>
+    <div id="dActions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"></div>
+  </div>
+</div>
+
+<!-- 提问 -->
+<div class="overlay" id="qOverlay">
+  <div class="sheet">
+    <div class="top">
+      <h2>我要提问</h2>
+      <button class="close" data-close="qOverlay" aria-label="关闭">×</button>
+    </div>
+    <form id="qForm" novalidate>
+      <div class="form-row">
+        <label>问题标题 *</label>
+        <input type="text" name="title" maxlength="80" placeholder="例如：监督学习和无监督学习怎么区分？">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>学科（可选）</label>
+          <input type="text" name="subject" maxlength="30" list="subjectList" placeholder="例如：人工智能通识课">
+        </div>
+        <div class="form-row">
+          <label>标签（可选，逗号分隔）</label>
+          <input type="text" name="tags" maxlength="120" placeholder="例如：机器学习">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>问题描述（把卡住的地方写清楚，别人更好回答）</label>
+        <textarea name="body" maxlength="20000" placeholder="可以写上你已经理解的思路、具体哪里不明白…"></textarea>
+      </div>
+      <div class="form-row">
+        <label>附件 / 截图（可选，单文件 ≤ 5MB）</label>
+        <input type="file" id="qFiles" multiple accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.zip,.csv">
+        <div class="file-list" id="qFileList"></div>
+      </div>
+      <p class="form-error" id="qError"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn secondary" data-close="qOverlay">取消</button>
+        <button type="submit" class="btn" id="btnSaveQ">发布问题</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 问题详情 -->
+<div class="overlay" id="qDetailOverlay">
+  <div class="sheet">
+    <div class="top">
+      <div>
+        <h2 id="qdTitle"></h2>
+        <div class="tagline" id="qdTags"></div>
+      </div>
+      <button class="close" data-close="qDetailOverlay" aria-label="关闭">×</button>
+    </div>
+    <div class="info" id="qdInfo"></div>
+    <div class="content" id="qdBody"></div>
+    <div id="qdFilesBox"></div>
+    <h3>回答（<span id="qdAnswerCount">0</span>）</h3>
+    <div id="qdAnswers"></div>
+    <div class="answer-form" id="qdAnswerForm">
+      <h3>我来回答</h3>
+      <div class="form-row">
+        <textarea id="qdAnswerBody" maxlength="20000" placeholder="写下你的解答或思路…"></textarea>
+      </div>
+      <div class="form-row">
+        <label>图片 / 附件（可选）</label>
+        <input type="file" id="qdAnswerFiles" multiple accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.zip,.csv">
+        <div class="file-list" id="qdAnswerFileList"></div>
+      </div>
+      <p class="form-error" id="qdAnswerError"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" id="btnSendAnswer">提交回答</button>
+      </div>
+    </div>
+    <div id="qdLoginHint" style="display:none">
+      <p class="notice info" style="margin-top:14px">登录后即可回答这个问题。<button class="btn small" id="qdLoginBtn">去登录</button></p>
+    </div>
+    <div id="qdActions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- 发布答疑时段 -->
+<div class="overlay" id="slotOverlay">
+  <div class="sheet small">
+    <div class="top">
+      <h2>发布答疑时段</h2>
+      <button class="close" data-close="slotOverlay" aria-label="关闭">×</button>
+    </div>
+    <p class="info">你有一门课学得不错？发布一个可以帮同学答疑的时段，同学预约、你确认后约定见面或线上交流。</p>
+    <form id="slotForm" novalidate>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>学科 *</label>
+          <input type="text" name="subject" maxlength="30" list="tutorSubjectList" placeholder="例如：高等数学">
+          <datalist id="tutorSubjectList"></datalist>
+        </div>
+        <div class="form-row">
+          <label>时间段 *</label>
+          <input type="text" name="time_text" maxlength="60" placeholder="例如：周三 19:00–20:00">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>可答疑内容 *</label>
+        <input type="text" name="topic" maxlength="80" placeholder="例如：极限与连续：等价无穷小、洛必达法则易错点">
+      </div>
+      <div class="form-row">
+        <label>地点 / 方式（可选）</label>
+        <input type="text" name="place" maxlength="60" placeholder="例如：图书馆 3 楼讨论区，或线上语音">
+      </div>
+      <div class="form-row">
+        <label>补充说明（可选）</label>
+        <textarea name="note" maxlength="300" placeholder="例如：带上你的错题本，我们一题一题过。" style="min-height:80px"></textarea>
+      </div>
+      <p class="form-error" id="slotError"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn secondary" data-close="slotOverlay">取消</button>
+        <button type="submit" class="btn" id="btnSaveSlot">发布时段</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 预约确认 -->
+<div class="overlay" id="bookOverlay">
+  <div class="sheet small">
+    <div class="top">
+      <h2>预约这个时段</h2>
+      <button class="close" data-close="bookOverlay" aria-label="关闭">×</button>
+    </div>
+    <div id="bookSlotSummary" class="tutor-booking" style="margin-bottom:12px"></div>
+    <input type="hidden" id="bookSlotId" value="">
+    <div class="form-row">
+      <label>想请教的问题（可选，写清楚一点对方更好准备）</label>
+      <textarea id="bookQuestion" maxlength="500" placeholder="例如：等价无穷小替换在加减法里什么时候能用？" style="min-height:90px"></textarea>
+    </div>
+    <p class="info" style="margin-bottom:6px">提交后预约进入「待确认」，等发布时段的同学确认后才生效；确认前双方都可以取消。</p>
+    <p class="form-error" id="bookError"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn secondary" data-close="bookOverlay">再想想</button>
+      <button type="button" class="btn" id="btnConfirmBook">提交预约</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.core.js"></script>
+<script src="app.ui.js"></script>
+</body>
+</html>
